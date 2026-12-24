@@ -1,0 +1,87 @@
+// Data access for the app.
+// With EXPO_PUBLIC_API_URL set (e.g. http://localhost:5000) the app talks to the Flask backend.
+// Without it, or if the server can't be reached, it uses the on-device model (engine.js),
+// which returns the same shapes as the Flask endpoints.
+import * as engine from './engine';
+
+const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+let serverUp = Boolean(API_URL);
+
+export const mode = () => (API_URL && serverUp ? 'server' : 'device');
+
+async function call(path, options) {
+  const res = await fetch(API_URL + path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options && options.headers) },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function withFallback(remote, local) {
+  if (API_URL && serverUp) {
+    try {
+      return await remote();
+    } catch (e) {
+      serverUp = false; // stay on the device model for this session
+    }
+  }
+  return local();
+}
+
+const brief = (r) => ({
+  id: r.id, name: r.name, aka: r.aka, category: r.category, dataset: r.dataset,
+  dataset_name: r.dataset_name, origin: r.origin, summary: r.summary, problem: r.problem,
+  problem_type: r.problem_type, urgency: r.urgency, deficiency: r.deficiency, elements: r.elements,
+  review_status: r.review_status, has_safety_note: Boolean(r.safety && r.safety.length),
+});
+
+export function ask(question, lang) {
+  return withFallback(
+    () => call('/api/ask', { method: 'POST', body: JSON.stringify({ question, lang }) }),
+    () => engine.answer(question),
+  );
+}
+
+export function practices({ q = '', category = null, dataset = null } = {}) {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (category) params.set('category', category);
+  if (dataset) params.set('dataset', dataset);
+  return withFallback(
+    () => call('/api/practices?' + params.toString()),
+    () => {
+      let rows = q.trim()
+        ? engine.search(q, { top: 200, category }).map(([r]) => r)
+        : engine.allRecords().filter((r) => !category || r.category === category);
+      if (dataset) rows = rows.filter((r) => r.dataset === dataset);
+      return rows.map(brief);
+    },
+  );
+}
+
+export function practice(id) {
+  return withFallback(() => call('/api/practices/' + encodeURIComponent(id)), () => engine.getRecord(id));
+}
+
+export function problems() {
+  return withFallback(
+    () => call('/api/problems'),
+    () => {
+      const groups = new Map();
+      for (const r of engine.allRecords()) {
+        if (r.dataset !== 'kavach') continue;
+        if (!groups.has(r.problem)) groups.set(r.problem, { problem: r.problem, type: r.problem_type, remedies: [] });
+        groups.get(r.problem).remedies.push(brief(r));
+      }
+      return [...groups.values()];
+    },
+  );
+}
+
+export function soilTests() {
+  return withFallback(
+    () => call('/api/soil-tests'),
+    () => engine.allRecords().filter((r) => r.category === 'soil_test').map(brief),
+  );
+}

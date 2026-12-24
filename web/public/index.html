@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Krushi Ratan</title>
+    <meta name="claude:search" content="Krushi Ratan is a farming advisor website in Marathi, Hindi and English. Farmers ask questions by typing or speaking, pick a crop pest or disease to see natural remedies, browse a library of traditional practices from five knowledge granths, and find soil testing methods. Green and turmeric mobile-app look, like an agritech or kisan helpline app." />
+    <meta name="description" content="Krushi Ratan: ancestral farming knowledge for farmers, in Marathi, Hindi and English." />
+    <meta name="theme-color" content="#0F3D22" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style id="expo-reset">
+      html, body { height: 100%; margin: 0; background: #F4F7F2; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      #boot { margin: auto; text-align: center; font: 600 18px/1.4 Mukta, system-ui, sans-serif; color: #0F3D22; padding: 24px; }
+      #boot .dot { width: 72px; height: 72px; border-radius: 50%; background: #F2A900; margin: 0 auto 14px; display: grid; place-items: center; }
+      #boot small { display: block; font-weight: 400; font-size: 14px; color: #55655A; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <noscript>Please turn on JavaScript to use Krushi Ratan.</noscript>
+    <div id="root">
+      <div id="boot">
+        <div class="dot"><svg width="40" height="40" viewBox="0 0 24 24" fill="#0F3D22"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg></div>
+        Krushi Ratan · कृषी रत्न
+        <small id="boot-msg">Loading…</small>
+      </div>
+    </div>
+    <script>
+      // If the app has not started after 20 seconds, say so instead of spinning forever.
+      setTimeout(function () {
+        var m = document.getElementById('boot-msg');
+        if (m) m.textContent = 'Taking longer than usual. Check your internet connection and reload the page.';
+      }, 20000);
+    </script>
+    <script type="module">
+      // Firebase Analytics (project krushiratan). The web config is public by design.
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js");
+        const { getAnalytics, isSupported } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js");
+        const app = initializeApp({
+          apiKey: "AIzaSyBV4NiGdSexR_3khQruZCSwVFPvREH575M",
+          authDomain: "krushiratan.firebaseapp.com",
+          projectId: "krushiratan",
+          storageBucket: "krushiratan.firebasestorage.app",
+          messagingSenderId: "257541102292",
+          appId: "1:257541102292:web:1a36cf1ed6c173f9043941",
+          measurementId: "G-BTBJLW1V20"
+        });
+        if (await isSupported()) getAnalytics(app);
+      } catch (e) { /* analytics is optional */ }
+    </script>
+  </body>
+</html>
