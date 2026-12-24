@@ -40,6 +40,8 @@ export default function App() {
   const wide = width >= 900;
   const t = useMemo(() => makeT(lang), [lang]);
 
+  useEffect(() => api.wake(), []);
+
   useEffect(() => {
     if (Platform.OS === 'web') document.documentElement.lang = lang;
   }, [lang]);

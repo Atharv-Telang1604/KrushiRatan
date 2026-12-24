@@ -5,28 +5,43 @@
 import * as engine from './engine';
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
-let serverUp = Boolean(API_URL);
+const RETRY_AFTER_MS = 30000; // after a failure, use the device model for 30 s, then try the server again
+let downUntil = 0;
 
-export const mode = () => (API_URL && serverUp ? 'server' : 'device');
+export const mode = () => (API_URL && Date.now() >= downUntil ? 'server' : 'device');
 
-async function call(path, options) {
-  const res = await fetch(API_URL + path, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...(options && options.headers) },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+async function call(path, options, timeoutMs = 10000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl && setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(API_URL + path, {
+      ...options,
+      signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Content-Type': 'application/json', ...(options && options.headers) },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function withFallback(remote, local) {
-  if (API_URL && serverUp) {
+  if (mode() === 'server') {
     try {
       return await remote();
     } catch (e) {
-      serverUp = false; // stay on the device model for this session
+      downUntil = Date.now() + RETRY_AFTER_MS;
     }
   }
   return local();
+}
+
+// A free server sleeps when idle and takes up to a minute to wake. Wake it as soon as the
+// app opens, so it is ready by the time the farmer asks something.
+export function wake() {
+  if (!API_URL) return;
+  fetch(API_URL + '/api/health').catch(() => {});
 }
 
 const brief = (r) => ({
@@ -39,7 +54,7 @@ const brief = (r) => ({
 // On the server, questions go to Rishi (the AI agent), which itself falls back to the search model.
 export function ask(question, lang, profile) {
   return withFallback(
-    () => call('/api/rishi', { method: 'POST', body: JSON.stringify({ question, lang, profile: profile || {} }) }),
+    () => call('/api/rishi', { method: 'POST', body: JSON.stringify({ question, lang, profile: profile || {} }) }, 60000),
     () => engine.answer(question),
   );
 }

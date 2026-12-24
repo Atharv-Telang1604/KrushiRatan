@@ -28,6 +28,7 @@ from flask_cors import CORS
 from agents import weather
 from agents.rishi import KCC, Rishi
 from krushi_model import CATEGORIES, KrushiSearch
+from limits import RishiLimits
 
 HERE = Path(__file__).resolve().parent
 MODEL_PATH = HERE / "model" / "krushi_search.joblib"
@@ -59,7 +60,19 @@ NOTE = ("Answers come from the Krushi Ratan datasets and are pending agronomist 
         f"For urgent crop problems call the {KCC}.")
 
 
-def create_app(anthropic_client=None, forecast=weather.forecast) -> Flask:
+def rishi_configured() -> bool:
+    """Whether this server has Anthropic credentials (for /api/health; the SDK reads them itself)."""
+    keys = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_FEDERATION_RULE_ID")
+    return any(os.environ.get(k) for k in keys) or (Path.home() / ".config" / "anthropic").exists()
+
+
+def client_ip() -> str:
+    # Behind Render's (or any) proxy the farmer's address is the first X-Forwarded-For entry.
+    fwd = request.headers.get("X-Forwarded-For", "")
+    return fwd.split(",")[0].strip() or request.remote_addr or "?"
+
+
+def create_app(anthropic_client=None, forecast=weather.forecast, limits: RishiLimits | None = None) -> Flask:
     """anthropic_client and forecast can be swapped out in tests."""
     app = Flask(__name__)
     app.json.ensure_ascii = False
@@ -68,11 +81,14 @@ def create_app(anthropic_client=None, forecast=weather.forecast) -> Flask:
     model = load_model()
     by_id = {r["id"]: r for r in model.visible}
     rishi = Rishi(model, client=anthropic_client, forecast=forecast)
+    limits = limits or RishiLimits(per_ip_per_hour=int(os.environ.get("RISHI_PER_IP_PER_HOUR", 20)),
+                                   per_day=int(os.environ.get("RISHI_PER_DAY", 500)))
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8")) if METRICS_PATH.exists() else {}
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "practices": len(model.visible)}
+        return {"ok": True, "practices": len(model.visible),
+                "rishi": anthropic_client is not None or rishi_configured()}
 
     @app.get("/api/stats")
     def stats():
@@ -146,7 +162,12 @@ def create_app(anthropic_client=None, forecast=weather.forecast) -> Flask:
             abort(400, "question is required")
         lang = body.get("lang") if body.get("lang") in ("en", "mr", "hi") else "en"
         profile = body.get("profile") if isinstance(body.get("profile"), dict) else {}
-        res = rishi.ask(q[:MAX_QUESTION], lang, profile)
+        refused = limits.allow(client_ip())
+        if refused:
+            res = model.answer(q[:MAX_QUESTION])
+            res.update(mode="basic", rishi_unavailable=refused)
+        else:
+            res = rishi.ask(q[:MAX_QUESTION], lang, profile)
         res.update(question=q[:MAX_QUESTION], lang=lang, note=NOTE)
         return res
 

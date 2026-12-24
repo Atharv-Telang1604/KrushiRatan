@@ -14,6 +14,7 @@ import requests  # noqa: E402
 from agents import weather  # noqa: E402
 from agents.rishi import MODEL, Rishi  # noqa: E402
 from app import create_app, load_model  # noqa: E402
+from limits import RishiLimits  # noqa: E402
 
 KB = load_model()
 
@@ -201,3 +202,25 @@ def test_api_rishi_endpoint():
 def test_other_type_errors_are_not_hidden():
     with pytest.raises(TypeError):
         Rishi(KB, client=FakeClaude(error=TypeError("bug in a tool"))).ask("aphids")
+
+
+def test_limits_per_ip_and_per_day():
+    now = [1_800_000_000.0]
+    lim = RishiLimits(per_ip_per_hour=2, per_day=3, clock=lambda: now[0])
+    assert lim.allow("a") is None and lim.allow("a") is None
+    assert lim.allow("a") == "ip_limit"
+    assert lim.allow("b") is None
+    assert lim.allow("c") == "daily_limit"
+    now[0] += 86400
+    assert lim.allow("a") is None
+
+
+def test_api_rishi_over_limit_uses_search_model():
+    claude = FakeClaude(aphid_script)
+    app = create_app(anthropic_client=claude, forecast=lambda p: {"ok": False},
+                     limits=RishiLimits(per_ip_per_hour=1)).test_client()
+    hdr = {"X-Forwarded-For": "10.0.0.7, 172.16.0.1"}
+    assert app.post("/api/rishi", json={"question": "mava on chilli"}, headers=hdr).json["mode"] == "rishi"
+    r = app.post("/api/rishi", json={"question": "aphids on chilli"}, headers=hdr).json
+    assert r["mode"] == "basic" and r["rishi_unavailable"] == "ip_limit" and r["found"]
+    assert app.get("/api/health").json["rishi"] is True

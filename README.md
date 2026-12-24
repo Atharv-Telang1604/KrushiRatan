@@ -61,6 +61,21 @@ pytest -q tests
 Endpoints: `GET /api/health`, `/api/stats`, `/api/categories`, `/api/practices?q=&category=&dataset=`,
 `/api/practices/<id>`, `/api/problems`, `/api/soil-tests`, `POST /api/ask {"question", "lang"}`.
 
+## Put the backend online (Render)
+
+`render.yaml` describes the service. In the Render dashboard: **New → Blueprint**, pick this repository,
+enter `ANTHROPIC_API_KEY` when asked (or leave it empty: the search model still works), **Apply**.
+The API is then at `https://krushi-ratan-api.onrender.com` (check `/api/health`).
+
+- Only the GitHub Pages site may call it (`CORS_ORIGINS`).
+- Rishi is limited to 20 questions per hour per farmer and 500 a day (`RISHI_PER_IP_PER_HOUR`,
+  `RISHI_PER_DAY`); above that, answers come from the free search model.
+- The free plan sleeps after 15 minutes idle and needs up to a minute to wake. The website wakes it when
+  it opens and answers from its built-in model in the meantime.
+
+Then build the website against it:
+`EXPO_PUBLIC_API_URL=https://krushi-ratan-api.onrender.com npm run build:web`
+
 ## Run the website
 
 ```bash
