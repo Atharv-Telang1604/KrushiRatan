@@ -18,7 +18,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web && node scripts/relative-paths.js",
-    "build:web:server": "EXPO_PUBLIC_API_URL=http://localhost:5000 npm run build:web"
+    "build:web:server": "EXPO_PUBLIC_API_URL=http://localhost:5000 npm run build:web",
+    "build:web:live": "EXPO_PUBLIC_API_URL=https://krushi-ratan-api.onrender.com npm run build:web"
   },
   "private": true
 }
