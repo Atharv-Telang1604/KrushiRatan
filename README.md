@@ -27,6 +27,26 @@ There is no crop-photo model yet: that needs labelled leaf images, which these d
 The website carries an exported copy of the model (`web/src/model/`) and runs the same maths in
 JavaScript, so it works offline and on static hosting. A parity check gives identical results on all 45 test questions.
 
+## Rishi, the AI agent (`backend/agents/`)
+
+Rishi is the one agent that talks to the farmer. It uses Claude (Opus 5.6) and calls tools; the tools are
+plain code and return data, never answers:
+
+| Tool | What it does |
+|---|---|
+| `search_practices` | Searches the granths with the trained model |
+| `get_practice` | Full steps, safety notes and sources of one practice |
+| `get_weather` | 4-day forecast for an Indian place (Open-Meteo, free) with fixed spray/irrigation rules |
+
+Rishi answers only from tool results, names the granth, repeats safety notes, replies in the farmer's
+language (Marathi, Hindi or English) and suggests the Kisan Call Centre when nothing fits.
+`POST /api/rishi {"question", "lang", "profile": {"district", "crop"}}`. Without Anthropic credentials,
+or if the API fails, it falls back to the search model's answer (`"mode": "basic"`), so the app keeps working.
+
+Credentials on the server: `ant auth login`, or set `ANTHROPIC_API_KEY`
+(ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). Opus 5.6 needs the
+Anthropic organisation's data retention set to 30 days.
+
 ## Run the backend
 
 ```bash

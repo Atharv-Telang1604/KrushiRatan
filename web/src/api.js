@@ -36,9 +36,10 @@ const brief = (r) => ({
   review_status: r.review_status, has_safety_note: Boolean(r.safety && r.safety.length),
 });
 
-export function ask(question, lang) {
+// On the server, questions go to Rishi (the AI agent), which itself falls back to the search model.
+export function ask(question, lang, profile) {
   return withFallback(
-    () => call('/api/ask', { method: 'POST', body: JSON.stringify({ question, lang }) }),
+    () => call('/api/rishi', { method: 'POST', body: JSON.stringify({ question, lang, profile: profile || {} }) }),
     () => engine.answer(question),
   );
 }

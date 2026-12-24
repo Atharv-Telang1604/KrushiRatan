@@ -27,6 +27,9 @@ WEB_MODEL_DIR = HERE.parent / "web" / "src" / "model"
 # (question, words that must appear in the name of an acceptable answer)
 FARMER_QUESTIONS: list[tuple[str, list[str]]] = [
     ("How do I control aphids on my chilli?", ["Neemastra", "Dashparni"]),
+    ("mirchi var mava aala aahe", ["Neemastra", "Dashparni"]),
+    ("kapas me safed makhi", ["Tobacco", "Neemastra", "Dashparni"]),
+    ("draksha var bhuri", ["Milk-Asafoetida"]),
     ("मिरचीवर मावा आला आहे, काय करू?", ["Neemastra", "Dashparni"]),
     ("कपास में सफ़ेद मक्खी लगी है", ["Tobacco", "Neemastra", "Dashparni"]),
     ("whitefly on cotton leaves", ["Tobacco", "Neemastra", "Dashparni"]),

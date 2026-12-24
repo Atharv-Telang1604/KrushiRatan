@@ -89,6 +89,22 @@ GLOSSARY: dict[str, str] = {
     "phosphorus": "phosphorus phosphorous", "zinc": "zinc zn", "iron": "iron fe", "copper": "copper cu",
     "manganese": "manganese mn", "boron": "boron", "deficiency": "deficiency corrected",
     "micronutrient": "micronutrients", "lab": "laboratory extraction spectrophotometer",
+    # Marathi and Hindi words typed in English letters, as farmers often do on phones
+    "mava": "aphids", "mawa": "aphids", "maava": "aphids", "mahu": "aphids", "chepa": "aphids",
+    "pandhari mashi": "whitefly", "safed makhi": "whitefly", "safed makkhi": "whitefly",
+    "khodkida": "stem borer", "khod kida": "stem borer", "illi": "caterpillar larvae borer",
+    "sundi": "caterpillar larvae borer", "kida": "pest insects", "keeda": "pest insects", "keede": "pest insects",
+    "mealybug": "mealybugs", "pithya dhekun": "mealybugs", "sutrakrumi": "nematodes",
+    "bhuri": "powdery mildew", "kevda": "downy mildew", "karpa": "blight", "jhulsa": "blight",
+    "tambera": "rust fungus", "gerua": "rust fungus", "burshi": "fungus fungal", "phaphund": "fungus fungal",
+    "natra": "nitrogen", "sfurad": "phosphorus", "palash": "potassium", "jast": "zinc",
+    "khat": "fertilizer manure nutrients", "khad": "fertilizer manure nutrients", "shenkhat": "farmyard manure",
+    "gobar": "cow dung", "gomutra": "cow urine", "jeevamrit": "jeevamrutham", "panchagavya": "panchagavya",
+    "mati": "soil", "maati": "soil", "mitti": "soil", "jamin": "soil land", "zameen": "soil land",
+    "mati parikshan": "soil test testing", "mitti jaanch": "soil test testing", "samu": "ph acidity alkalinity",
+    "pani": "water irrigation", "paani": "water irrigation", "sinchan": "irrigation", "sinchai": "irrigation",
+    "dushkal": "drought dry arid", "sukha": "drought dry arid", "paus": "rain rainwater harvesting",
+    "barish": "rain rainwater harvesting", "baarish": "rain rainwater harvesting",
 }
 
 _TOKEN = re.compile(r"[a-z0-9]{2,}")

@@ -95,6 +95,7 @@ const S = {
     hi: 'यह जानकारी अभी अंग्रेज़ी में है. हिंदी अनुवाद जल्द.',
   },
   urgency: { en: 'Urgency', mr: 'तातडी', hi: 'तात्कालिकता' },
+  rishiTag: { en: 'Rishi AI', mr: 'ऋषी AI', hi: 'ऋषि AI' },
   server: { en: 'Connected to Krushi Ratan server', mr: 'कृषी रत्न सर्व्हरशी जोडलेले', hi: 'कृषि रत्न सर्वर से जुड़ा' },
   device: { en: 'Works offline: model runs on this device', mr: 'ऑफलाइन चालते: मॉडेल या उपकरणावर', hi: 'ऑफ़लाइन चलता है: मॉडल इसी डिवाइस पर' },
   disclaimer: {

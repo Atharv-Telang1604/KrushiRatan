@@ -169,12 +169,16 @@ function Reply({ res, t, openPractice }) {
     <Bubble>
       <View style={[s.tags, { marginTop: -6, marginBottom: 6 }]}>
         <Tag label={`${t('topic')}: ${t.cat(res.category)}`} fg={cs.fg} bg={cs.bg} icon={cs.icon} />
-        <Tag label={`${Math.round(res.confidence * 100)}% ${t('match')}`} fg={C.muted} bg="#EEF2EC" />
+        {res.mode === 'rishi' ? (
+          <Tag label={t('rishiTag')} fg="#fff" bg={C.leaf} icon="leaf" />
+        ) : (
+          <Tag label={`${Math.round(res.confidence * 100)}% ${t('match')}`} fg={C.muted} bg="#EEF2EC" />
+        )}
       </View>
       {res.answer.split('\n').map((line, i) => {
         const safety = line.startsWith('Safety: ');
         return (
-          <Text key={i} style={[s.body, { marginTop: i ? 6 : 0 }, i === 0 && { fontWeight: '600' }, safety && { color: '#8A5A00' }]}>
+          <Text key={i} style={[s.body, { marginTop: i ? 6 : 0 }, i === 0 && res.mode !== 'rishi' && { fontWeight: '600' }, safety && { color: '#8A5A00' }]}>
             {line}
           </Text>
         );

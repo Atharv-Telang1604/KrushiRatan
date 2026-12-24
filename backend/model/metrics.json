@@ -22,11 +22,6 @@
    "count": 5
   },
   {
-   "true": "nutrient",
-   "predicted": "soil_test",
-   "count": 5
-  },
-  {
    "true": "system",
    "predicted": "water",
    "count": 4
@@ -35,11 +30,16 @@
    "true": "water",
    "predicted": "nutrient",
    "count": 4
+  },
+  {
+   "true": "nutrient",
+   "predicted": "soil_test",
+   "count": 4
   }
  ],
- "farmer_questions": 40,
- "farmer_top1": 0.875,
- "farmer_top3": 0.95,
+ "farmer_questions": 43,
+ "farmer_top1": 0.884,
+ "farmer_top3": 0.953,
  "farmer_misses": [
   {
    "question": "phosphorus deficiency natural fix",

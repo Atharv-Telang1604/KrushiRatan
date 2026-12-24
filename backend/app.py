@@ -11,7 +11,8 @@ Endpoints
   GET  /api/practices/<id>
   GET  /api/problems                      pests and diseases with their remedies (Kavach-Mantra Granth)
   GET  /api/soil-tests                    soil testing methods (Bhumi Geeta)
-  POST /api/ask      {"question": "...", "lang": "en|mr|hi"}
+  POST /api/ask      {"question": "...", "lang": "en|mr|hi"}   search model only (fast, no AI)
+  POST /api/rishi    {"question", "lang", "profile": {"district", "crop"}}   Rishi agent; falls back to /api/ask
 """
 from __future__ import annotations
 
@@ -24,6 +25,8 @@ import joblib
 from flask import Flask, abort, jsonify, request
 from flask_cors import CORS
 
+from agents import weather
+from agents.rishi import KCC, Rishi
 from krushi_model import CATEGORIES, KrushiSearch
 
 HERE = Path(__file__).resolve().parent
@@ -52,13 +55,19 @@ def public(r: dict, full: bool = False) -> dict:
     return out
 
 
-def create_app() -> Flask:
+NOTE = ("Answers come from the Krushi Ratan datasets and are pending agronomist review. "
+        f"For urgent crop problems call the {KCC}.")
+
+
+def create_app(anthropic_client=None, forecast=weather.forecast) -> Flask:
+    """anthropic_client and forecast can be swapped out in tests."""
     app = Flask(__name__)
     app.json.ensure_ascii = False
     CORS(app, resources={r"/api/*": {"origins": os.environ.get("CORS_ORIGINS", "*").split(",")}})
 
     model = load_model()
     by_id = {r["id"]: r for r in model.visible}
+    rishi = Rishi(model, client=anthropic_client, forecast=forecast)
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8")) if METRICS_PATH.exists() else {}
 
     @app.get("/api/health")
@@ -126,8 +135,19 @@ def create_app() -> Flask:
         res = model.answer(q[:MAX_QUESTION])
         res["question"] = q[:MAX_QUESTION]
         res["lang"] = body.get("lang", "en")
-        res["note"] = ("Answers come from the Krushi Ratan datasets and are pending agronomist review. "
-                       "For urgent crop problems call the Kisan Call Centre on 1800-180-1551 (free).")
+        res["note"] = NOTE
+        return res
+
+    @app.post("/api/rishi")
+    def ask_rishi():
+        body = request.get_json(silent=True) or {}
+        q = str(body.get("question", "")).strip()
+        if not q:
+            abort(400, "question is required")
+        lang = body.get("lang") if body.get("lang") in ("en", "mr", "hi") else "en"
+        profile = body.get("profile") if isinstance(body.get("profile"), dict) else {}
+        res = rishi.ask(q[:MAX_QUESTION], lang, profile)
+        res.update(question=q[:MAX_QUESTION], lang=lang, note=NOTE)
         return res
 
     @app.errorhandler(400)
