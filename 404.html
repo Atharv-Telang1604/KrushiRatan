@@ -1,51 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Krushi Ratan demo</title>
-  <meta name="claude:search" content="Interactive Flutter web demo of a voice-first farming assistant app. A farmer picks Marathi, Hindi or English, asks questions by voice or text, checks a sick crop from a photo, reads natural remedy recipes and sees mandi prices with selling advice. Green and turmeric mobile app look, like an agritech or kisan advisory app.">
-  <meta name="description" content="Krushi Ratan: voice-first farming companion (demo)">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Krushi Ratan</title>
+    <meta name="claude:search" content="Krushi Ratan is a farming advisor website in Marathi, Hindi and English. Farmers ask questions by typing or speaking, pick a crop pest or disease to see natural remedies, browse a library of traditional practices from five knowledge granths, and find soil testing methods. Green and turmeric mobile-app look, like an agritech or kisan helpline app." />
+    <meta name="description" content="Krushi Ratan: ancestral farming knowledge for farmers, in Marathi, Hindi and English." />
+    <meta name="theme-color" content="#0F3D22" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style id="expo-reset">
+      html, body { height: 100%; margin: 0; background: #F4F7F2; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      #boot { margin: auto; text-align: center; font: 600 18px/1.4 Mukta, system-ui, sans-serif; color: #0F3D22; padding: 24px; }
+      #boot .dot { width: 72px; height: 72px; border-radius: 50%; background: #F2A900; margin: 0 auto 14px; display: grid; place-items: center; }
+      #boot small { display: block; font-weight: 400; font-size: 14px; color: #55655A; margin-top: 6px; }
+    </style>
   <meta name="theme-color" content="#0F3D22">
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    html,body{height:100%;margin:0;background:#0F3D22}
-    #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 20px/1.3 system-ui,sans-serif;color:#fff}
-    #splash .dot{width:84px;height:84px;border-radius:50%;background:#F2A900;display:grid;place-items:center}
-    #splash .bar{width:180px;height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
-    #splash .bar i{display:block;height:100%;width:40%;background:#F2A900;border-radius:6px;animation:s 1.2s ease-in-out infinite}
-    #splash small{font-weight:400;font-size:14px;opacity:.7}
-    @keyframes s{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-    @media (prefers-reduced-motion:reduce){#splash .bar i{animation:none;width:100%}}
-  </style>
-</head>
-<body>
-  <div id="splash">
-    <div class="dot"><svg width="48" height="48" viewBox="0 0 24 24" fill="#0F3D22"><path d="M6.05 8.05a7 7 0 0 0 0 9.9C7.42 19.32 9.21 20 11 20s3.58-.68 4.95-2.05C19.43 14.47 20 4 20 4S9.53 4.57 6.05 8.05zm8.49 8.49c-.95.94-2.2 1.46-3.54 1.46-.89 0-1.73-.25-2.48-.68.92-2.88 2.62-5.41 4.88-7.32-2.63 1.36-4.84 3.42-6.37 5.93C6.39 14.6 6.5 12.03 7.46 10.47 9.2 7.98 13.64 6.84 17.82 6.18c-.66 4.18-1.8 8.62-4.28 10.36z"/></svg></div>
-    <div>Krushi Ratan · कृषी रत्न</div>
-    <div class="bar"><i></i></div>
-    <small>Loading demo…</small>
-  </div>
-  <script type="module">
-    // Firebase (project: krushiratan). This web config is public by design;
-    // access is controlled by Firebase security rules, not by hiding it.
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
-    const firebaseConfig = {
-      apiKey: "AIzaSyBV4NiGdSexR_3khQruZCSwVFPvREH575M",
-      authDomain: "krushiratan.firebaseapp.com",
-      projectId: "krushiratan",
-      storageBucket: "krushiratan.firebasestorage.app",
-      messagingSenderId: "257541102292",
-      appId: "1:257541102292:web:1a36cf1ed6c173f9043941",
-      measurementId: "G-BTBJLW1V20"
-    };
-    try {
-      const app = initializeApp(firebaseConfig);
-      if (await isSupported()) getAnalytics(app);
-    } catch (e) { console.warn("Firebase init skipped:", e); }
-  </script>
-  <script src="flutter_bootstrap.js" async></script>
+<link rel="icon" href="./favicon.ico"/></head>
+  <body>
+    <noscript>Please turn on JavaScript to use Krushi Ratan.</noscript>
+    <div id="root">
+      <div id="boot">
+        <div class="dot"><svg width="40" height="40" viewBox="0 0 24 24" fill="#0F3D22"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg></div>
+        Krushi Ratan · कृषी रत्न
+        <small id="boot-msg">Loading…</small>
+      </div>
+    </div>
+    <script>
+      // If the app has not started after 20 seconds, say so instead of spinning forever.
+      setTimeout(function () {
+        var m = document.getElementById('boot-msg');
+        if (m) m.textContent = 'Taking longer than usual. Check your internet connection and reload the page.';
+      }, 20000);
+    </script>
+    <script type="module">
+      // Firebase Analytics (project krushiratan). The web config is public by design.
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js");
+        const { getAnalytics, isSupported } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js");
+        const app = initializeApp({
+          apiKey: "AIzaSyBV4NiGdSexR_3khQruZCSwVFPvREH575M",
+          authDomain: "krushiratan.firebaseapp.com",
+          projectId: "krushiratan",
+          storageBucket: "krushiratan.firebasestorage.app",
+          messagingSenderId: "257541102292",
+          appId: "1:257541102292:web:1a36cf1ed6c173f9043941",
+          measurementId: "G-BTBJLW1V20"
+        });
+        if (await isSupported()) getAnalytics(app);
+      } catch (e) { /* analytics is optional */ }
+    </script>
+  <script src="./app/static/js/web/index-c648e4dbba2d5195c45536636132b949.js" defer></script>
 </body>
 </html>
